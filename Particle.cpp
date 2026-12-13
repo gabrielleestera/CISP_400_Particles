@@ -5,7 +5,7 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
     m_cartesianPlane.setCenter(0, 0);
     m_cartesianPlane.setSize(target.getSize().x, (-1.0) * target.getSize().y);
 
-    m_centerCoordinate = target.mapPixelToCoords(m_cartesianPlane);
+    m_centerCoordinate = target.mapPixelToCoords(mouseClickPosition, m_cartesianPlane);
     
     m_vx = 100 + rand() % 401;
     m_vy = 100 + rand() % 401;
@@ -19,7 +19,7 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
     float theta = (float)rand() / RAND_MAX * (PI / 2);
     float dTheta = 2 * PI / (numPoints - 1);
 
-    for (size_t j = 0; j < numPoints; j++) {
+    for (int j = 0; j < numPoints; j++) {
         float r = 20 + rand() % 61;
         float dx = r * cos(theta);
         float dy = r * sin(theta);
@@ -31,12 +31,13 @@ Particle::Particle(RenderTarget& target, int numPoints, Vector2i mouseClickPosit
 }
 
 void Particle::draw(RenderTarget& target, RenderStates states) const {
-    VertexArray lines(TriangleFan, numPoints + 1);
+    VertexArray lines(TriangleFan, m_numPoints + 1);
+
     Vector2f center = target.mapCoordsToPixel(m_centerCoordinate, m_cartesianPlane);
     lines[0].position = center;
     lines[0].color = m_color1;
 
-    for (size_t j = 1; j <= m_numPoints; j++) {
+    for (int j = 1; j <= m_numPoints; j++) {
         lines[j].position = target.mapCoordsToPixel(Vector2f(m_A(0, j - 1)), m_cartesianPlane);
         lines[j].color = m_color2;
     }
